@@ -1,6 +1,6 @@
 # 建筑检索第一轮实验（Windows PowerShell）
 
-解压到普通文件夹，在包含 baseline.py 的文件夹地址栏输入 powershell 并回车。每行单独运行。Python 3.11 的 Windows 启动器可用 py -3.11 检查。
+解压到普通文件夹，在包含 baseline.py 的文件夹地址栏输入 powershell 并回车。每行单独运行。Python 3.12 的 Windows 启动器可用 py -3.11 检查。
 
 ## 1. 环境
 
