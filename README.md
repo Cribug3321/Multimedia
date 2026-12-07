@@ -8,6 +8,12 @@
 
 ![DINOv2 在牛津图库上的查询图、相似度和前十个检索结果](demo/retrieval.webp)
 
+**上传图片检索。** 在 ROxford5k 完整图库（4,993 张）中，用 DINOv2 ViT-S/14（518 px，CLS）检索 `all_souls_000063.jpg`。第一名是图库中的同一张照片，余弦相似度为 1.0000。
+
+![上传建筑照片后返回的 Top-10 检索结果](demo/retrieval-upload.webp)
+
+本次上传从服务端处理查询到产生排名耗时 81.1 ms，其中相似度计算和排序耗时 0.72 ms。左下角的 mAP 和 mP@10 来自 70 个官方查询的离线评测。
+
 ## 1. 准备环境
 
 实验机使用 Windows、Python 3.12.5、i5-12400、RTX 5060 Ti 16 GB 和 32 GB 内存。以下命令均在包含 `baseline.py` 的项目根目录用 PowerShell 执行。已有可用的项目虚拟环境时，可直接复用。
