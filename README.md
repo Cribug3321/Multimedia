@@ -1,59 +1,103 @@
-# 建筑检索第一轮实验（Windows PowerShell）
+# 地标图像检索：从 SIFT 到 DINOv2
 
-解压到普通文件夹，在包含 baseline.py 的文件夹地址栏输入 powershell 并回车。每行单独运行。Python 3.12 的 Windows 启动器可用 py -3.11 检查。
+《多媒体理论与技术》课程项目。在 ROxford5k（4,993 张图库图像）和 RParis6k（6,322 张）上，各使用 70 个官方查询，比较 DINOv2 ViT-S/14、OpenCLIP ViT-B/32 与 SIFT + VLAD。传统方法另比较对前 50 个候选进行 RANSAC 几何验证后的排名。
 
-## 1. 环境
+- **体验检索**：已有 DINOv2 特征缓存时，在 Windows 下双击项目根目录的 `start_demo.cmd`。[Demo 使用说明](demo/README.md)
+- **查看实验**：[原始指标 JSON](results/) · [牛津 Medium 的 E3 逐查询明细](figs/e3/roxford5k/medium/queries.csv)
+- **复现实验**：已准备好两个数据集和完整特征缓存，可直接跳到[生成 E1 主表](#e1)。首次运行请从环境和数据准备开始。
+
+![DINOv2 在牛津图库上的查询图、相似度和前十个检索结果](demo/retrieval.webp)
+
+## 1. 准备环境
+
+实验机使用 Windows、Python 3.12.5、i5-12400、RTX 5060 Ti 16 GB 和 32 GB 内存。以下命令均在包含 `baseline.py` 的项目根目录用 PowerShell 执行。已有可用的项目虚拟环境时，可直接复用。
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -c "import torch; print(torch.__version__, torch.cuda.is_available()); print(torch.cuda.get_device_name(0), (torch.ones(2,device='cuda')*2).tolist())"
+.\.venv\Scripts\python.exe -m pip install opencv-python==4.11.0.86
+.\.venv\Scripts\python.exe -c "import torch, cv2; print(torch.__version__, cv2.__version__, torch.cuda.is_available())"
 ```
 
-最后应出现显卡名称和 [2.0, 2.0]。新终端也可直接用相同的相对路径调用项目解释器。
-
-## 2. 数据
-
-牛津原站已撤下图片链接。如果有课程提供的 oxbuild_images.tgz，直接使用。也可以从 Academic Torrents 的 Oxford Buildings dataset 条目选择该文件。把图片包放进与 baseline.py 同级的文件夹。
-
-- 图片包目录 https://academictorrents.com/details/4f49c36d9f768d21c947d71393cb39c32730a054
-- 官方新版标注 https://cmp.felk.cvut.cz/revisitop/
-- 官方评分代码 https://github.com/filipradenovic/revisitop
+首次提取深度特征需要下载模型，最后一行应显示 CUDA 可用（`True`）。后续命令使用变量 `$py` 调用项目解释器。**每次新开 PowerShell 窗口**，先在项目根目录执行：
 
 ```powershell
-.\.venv\Scripts\python.exe prepare.py --archive .\oxbuild_images.tgz
-.\.venv\Scripts\python.exe baseline.py check
+$py = '.\.venv\Scripts\python.exe'
+```
+
+## 2. 准备数据并检查裁剪
+
+将牛津图片包 `oxbuild_images.tgz` 和巴黎图片包 `paris_1.tgz`、`paris_2.tgz` 放到项目根目录。脚本导入原图、准备官方标注及评分代码。已有解压好的图片时，分别放在 `raw/roxford5k/jpg/` 和 `raw/rparis6k/jpg/`，执行对应的 `prepare.py` 命令时省略 `--archive` 和包名。
+
+```powershell
+& $py prepare.py --dataset roxford5k --archive .\oxbuild_images.tgz
+& $py prepare.py --dataset rparis6k --archive .\paris_1.tgz .\paris_2.tgz
+& $py baseline.py check --dataset roxford5k
+& $py baseline.py check --dataset rparis6k
 Invoke-Item .\figs\roxford5k\query_crop.jpg
 ```
 
-如果已有完整 JPG 文件夹，可以把 JPG 放入 raw/roxford5k/jpg/（可含子目录），再运行 prepare.py（不加 --archive）和 baseline.py check。官方下载受阻时可从官方标注页手工下载 Python dictionary 的 gnd_roxford5k.pkl 到 raw/roxford5k/，从官方仓库的 python/evaluate.py 页面点 Download raw file 保存到 third_party/revisitop/python/evaluate.py，然后重跑 prepare.py。纸质作业给出的旧原图地址可能已失效。
+两次检查都应显示 `Queries=70  Missing=0`。打开生成的图片可核对官方标注框和实际送入模型的裁剪区域。手工准备时，将 `gnd_<数据集名>.pkl` 放在对应的 `raw/<数据集名>/` 下，将官方 `evaluate.py` 放在 `third_party/revisitop/python/` 下。[官方标注](https://cmp.felk.cvut.cz/revisitop/) · [官方评分代码](https://github.com/filipradenovic/revisitop) · [牛津图片包镜像](https://academictorrents.com/details/4f49c36d9f768d21c947d71393cb39c32730a054)
 
-## 3. 小样本与正式实验
+## 3. 首次生成特征和结果
 
-```powershell
-.\.venv\Scripts\python.exe baseline.py smoke
-Invoke-Item .\figs\roxford5k\roxford5k_dinos14_518_cls_smoke_top10.jpg
-.\.venv\Scripts\python.exe baseline.py full 2>&1 | Tee-Object -FilePath .\oxford_full.log
-Get-Content .\results\roxford5k_dinos14_518_cls_full.json
-.\.venv\Scripts\python.exe baseline.py score
-```
-
-smoke 随机抽取固定的 100 张图库图片，第一个查询可能没有相关图片，仅用于检查推理、排序和拼图。full 使用全部标注图库和 70 个查询。缓存中的图库按 imlist 顺序写入，查询先按 bbx 裁剪。PNG/JPEG 的浏览顺序不能替代官方索引顺序。程序对长边缩放，两边就近取 14 的倍数，CLS 归一化后做余弦检索，使用官方 compute_map 输出百分数。计时仅统计 CPU 批量相似度计算及排序，论文中的单次交互延迟需另测。完整特征提取结束才写缓存，中途退出后需重新提取该配置。首次推理需要联网获取 facebook/dinov2-small。
-
-## 4. 后续可复用的命令
+**深度方法。** 可先用 `& $py baseline.py smoke` 检查首个查询和固定的 100 张图库样本。正式实验按官方图库顺序提取特征，按查询框裁剪，归一化后进行余弦检索。以下循环为两个数据集生成完整缓存及评分 JSON：
 
 ```powershell
-.\.venv\Scripts\python.exe baseline.py full --side 224
-.\.venv\Scripts\python.exe baseline.py full --side 518 --pooling gem
+foreach ($ds in 'roxford5k', 'rparis6k') {
+    & $py baseline.py full --dataset $ds --side 518 --pooling cls
+    if ($LASTEXITCODE -ne 0) { throw "DINOv2 failed: $ds" }
+    & $py run_openclip.py full --dataset $ds
+    if ($LASTEXITCODE -ne 0) { throw "OpenCLIP failed: $ds" }
+}
 ```
 
-做分辨率对照时固定池化，做池化对照时固定分辨率。GeM 在 patch token 各通道先截断到正数，再用 p=3 聚合。若已取得巴黎的 paris_1.tgz 和 paris_2.tgz，将两包放在项目根目录后运行：
+牛津的基线对照使用以下两条命令。与 518 px + CLS 比较时，第一条只改变输入分辨率，第二条只改变池化方式。GeM 对 patch 特征做幂均值聚合（`p=3`）。
 
 ```powershell
-.\.venv\Scripts\python.exe prepare.py --dataset rparis6k --archive .\paris_1.tgz .\paris_2.tgz
-.\.venv\Scripts\python.exe baseline.py check --dataset rparis6k
-.\.venv\Scripts\python.exe baseline.py full --dataset rparis6k
+& $py baseline.py full --dataset roxford5k --side 224 --pooling cls
+& $py baseline.py full --dataset roxford5k --side 518 --pooling gem
 ```
 
-本包覆盖首轮 DINOv2 实验。后续仍需完成图文模型对照、传统方法、E1–E3、交互演示、完整复现脚本、论文和录屏。记录 AI 辅助编程的模块和实际使用情况，成绩来自自己的正式运行。
+**传统方法。** 先缓存两个图库及查询的 SIFT，再用图库描述子训练两档共享词典（K=64、256）。最后生成 VLAD 向量、初始排名及 Top-50 几何重排结果。两种 K 分别对照开启和关闭 RANSAC，构成 E2 的四种配置。
+
+```powershell
+foreach ($ds in 'roxford5k', 'rparis6k') {
+    & $py cache_sift.py --dataset $ds
+    if ($LASTEXITCODE -ne 0) { throw "SIFT failed: $ds" }
+}
+& $py train_vocab.py
+if ($LASTEXITCODE -ne 0) { throw "Vocabulary training failed" }
+foreach ($ds in 'roxford5k', 'rparis6k') {
+    foreach ($k in 64, 256) {
+        & $py run_vlad.py --dataset $ds --k $k
+        if ($LASTEXITCODE -ne 0) { throw "VLAD failed: $ds K=$k" }
+        & $py run_ransac.py --dataset $ds --k $k
+        if ($LASTEXITCODE -ne 0) { throw "RANSAC failed: $ds K=$k" }
+    }
+}
+```
+
+<a id="e1"></a>
+
+## 4. 从已有缓存生成 E1 主表
+
+在放有 `run_eval.py` 的本地项目根目录运行。先执行 `Test-Path .\run_eval.py`。若返回 `False`，将配套的 `run_eval.py` 放到与 `baseline.py` 同级的位置再继续。需要第 2 节的原图和官方标注、官方评分代码，以及第 3 节生成的完整 DINOv2、OpenCLIP、SIFT 和 VLAD 缓存。复评直接使用已有特征，重新计算排名和 Top-50 几何重排。
+
+```powershell
+New-Item -ItemType Directory -Force .\results | Out-Null
+.\.venv\Scripts\python.exe -u .\run_eval.py 2>&1 | Tee-Object -FilePath .\results\E1_reproduce.log
+if ($LASTEXITCODE -ne 0) { throw "E1 failed. See results/E1_reproduce.log" }
+Import-Csv .\results\E1_main.csv | Group-Object dataset | Select-Object Name,Count
+```
+
+成功时终端显示 `Saved 12 rows`，牛津和巴黎各 6 行。表中给出 Medium / Hard 的 mAP、mP@10（百分数），全局向量维度、每图全局向量字节数及平均每查询耗时。字节数只计全局向量。总耗时（毫秒）为批量相似度计算与排序的每查询均摊时间，加上适用时的几何重排时间（含局部特征读取）。Demo 上传查询的计时还包括图像解码和特征提取。
+
+## 5. 复查 E3 错例
+
+```powershell
+& $py review_retrieval.py --dataset roxford5k --protocol Medium
+```
+
+脚本用 DINOv2 与 OpenCLIP 的完整缓存生成同一查询的 Top-10 对比图，以及 `queries.csv` 和 `top10.csv`。输出在 `figs/e3/roxford5k/medium/`。可从 Q13、Q40、Q64 查看具体误检，再按两种模型各自的错误条目统计原因。Medium 将 easy 和 hard 都计为相关；Hard 仅将 hard 计为相关，easy 与 junk 均忽略。两种协议共用原始检索排序。
