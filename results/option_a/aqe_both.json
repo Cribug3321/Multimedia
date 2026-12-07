@@ -1,0 +1,112 @@
+[
+  {
+    "dataset": "roxford5k",
+    "k": 0,
+    "Medium_mAP_pct": 61.47133447892098,
+    "Medium_mP_at_10_pct": 77.66666666666667,
+    "Hard_mAP_pct": 41.11730331318068,
+    "Hard_mP_at_10_pct": 52.71428571428572,
+    "Hard_gain_pp": 0.0,
+    "extra_ms_per_query": 0.0,
+    "total_ms_per_query": 0.29921571424763116
+  },
+  {
+    "dataset": "roxford5k",
+    "k": 1,
+    "Medium_mAP_pct": 64.91559711801504,
+    "Medium_mP_at_10_pct": 79.57142857142857,
+    "Hard_mAP_pct": 45.303181712736844,
+    "Hard_mP_at_10_pct": 56.71428571428573,
+    "Hard_gain_pp": 4.185878399556167,
+    "extra_ms_per_query": 0.30387142864388544,
+    "total_ms_per_query": 0.5974985715251282
+  },
+  {
+    "dataset": "roxford5k",
+    "k": 3,
+    "Medium_mAP_pct": 65.14155653264494,
+    "Medium_mP_at_10_pct": 78.85714285714285,
+    "Hard_mAP_pct": 45.57128005468854,
+    "Hard_mP_at_10_pct": 57.57142857142858,
+    "Hard_gain_pp": 4.453976741507866,
+    "extra_ms_per_query": 0.30842285715542467,
+    "total_ms_per_query": 0.6019499998988717
+  },
+  {
+    "dataset": "roxford5k",
+    "k": 5,
+    "Medium_mAP_pct": 57.660522447879025,
+    "Medium_mP_at_10_pct": 71.7857142857143,
+    "Hard_mAP_pct": 37.70132433888753,
+    "Hard_mP_at_10_pct": 50.950113378684804,
+    "Hard_gain_pp": -3.4159789742931466,
+    "extra_ms_per_query": 0.30603571420735015,
+    "total_ms_per_query": 0.6063457141863182
+  },
+  {
+    "dataset": "roxford5k",
+    "k": 10,
+    "Medium_mAP_pct": 55.90862665892081,
+    "Medium_mP_at_10_pct": 69.0,
+    "Hard_mAP_pct": 36.72711273961665,
+    "Hard_mP_at_10_pct": 50.0,
+    "Hard_gain_pp": -4.390190573564027,
+    "extra_ms_per_query": 0.30958857158631353,
+    "total_ms_per_query": 0.6088042858339446
+  },
+  {
+    "dataset": "rparis6k",
+    "k": 0,
+    "Medium_mAP_pct": 83.57582435482452,
+    "Medium_mP_at_10_pct": 96.28571428571429,
+    "Hard_mAP_pct": 67.02102176109216,
+    "Hard_mP_at_10_pct": 85.71428571428571,
+    "Hard_gain_pp": 0.0,
+    "extra_ms_per_query": 0.0,
+    "total_ms_per_query": 0.39356000010489617
+  },
+  {
+    "dataset": "rparis6k",
+    "k": 1,
+    "Medium_mAP_pct": 83.74041911173269,
+    "Medium_mP_at_10_pct": 96.57142857142858,
+    "Hard_mAP_pct": 67.1898550132526,
+    "Hard_mP_at_10_pct": 84.71428571428574,
+    "Hard_gain_pp": 0.16883325216043943,
+    "extra_ms_per_query": 0.39355000002875123,
+    "total_ms_per_query": 0.7903599999346105
+  },
+  {
+    "dataset": "rparis6k",
+    "k": 3,
+    "Medium_mAP_pct": 83.61226387246494,
+    "Medium_mP_at_10_pct": 95.85714285714288,
+    "Hard_mAP_pct": 67.3408782325755,
+    "Hard_mP_at_10_pct": 84.57142857142858,
+    "Hard_gain_pp": 0.31985647148334806,
+    "extra_ms_per_query": 0.4003328572642723,
+    "total_ms_per_query": 0.7936428571286211
+  },
+  {
+    "dataset": "rparis6k",
+    "k": 5,
+    "Medium_mAP_pct": 84.02394616132558,
+    "Medium_mP_at_10_pct": 96.14285714285714,
+    "Hard_mAP_pct": 67.77872722973697,
+    "Hard_mP_at_10_pct": 84.71428571428572,
+    "Hard_gain_pp": 0.757705468644815,
+    "extra_ms_per_query": 0.3954999999093291,
+    "total_ms_per_query": 0.7885457145416044
+  },
+  {
+    "dataset": "rparis6k",
+    "k": 10,
+    "Medium_mAP_pct": 84.7211989591823,
+    "Medium_mP_at_10_pct": 96.71428571428572,
+    "Hard_mAP_pct": 68.71335739634532,
+    "Hard_mP_at_10_pct": 85.71428571428572,
+    "Hard_gain_pp": 1.6923356352531584,
+    "extra_ms_per_query": 0.40707428582079175,
+    "total_ms_per_query": 0.8011157144210301
+  }
+]
