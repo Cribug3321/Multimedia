@@ -1,0 +1,28 @@
+{
+  "dataset": "roxford5k",
+  "k": 64,
+  "dimension": 8192,
+  "normalization": "intra-L2 then global L2",
+  "search": "exact cosine, zero galleries last",
+  "annotation_sha256": "ba7967754bd2d7d2210a5799f9c45ad5835e269a80ef9d3eba44caa35816c471",
+  "vocab_sha256": "a73b53adfe9538ffd0226dc656f7a6fd02d2e4ffbd1dcf34b7fc47dd1ec2e6bb",
+  "gallery": 4993,
+  "queries": 70,
+  "zero_vector_indices": {
+    "gallery": [
+      979
+    ],
+    "query": []
+  },
+  "batch_search_ms_per_query": 0.9032485715579242,
+  "metrics_percent": {
+    "Medium": {
+      "mAP": 16.197065249603824,
+      "mP@10": 33.78911564625851
+    },
+    "Hard": {
+      "mAP": 4.4036849426131734,
+      "mP@10": 7.714285714285715
+    }
+  }
+}

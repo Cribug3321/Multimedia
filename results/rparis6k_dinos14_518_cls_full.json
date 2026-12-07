@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "annotation": "d2e729a5293dda7dda8a15c8383424a42e4964a2c4cfea2f32fa85d11d2df499",
+    "model": "facebook/dinov2-small",
+    "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.48.3",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "side": 518,
+    "pooling": "cls",
+    "seed": 0,
+    "resize": "long side / nearest 14, bicubic",
+    "dtype": "float32"
+  },
+  "dataset": "rparis6k",
+  "gallery": 6322,
+  "queries": 70,
+  "dimension": 384,
+  "bytes_per_image": 1536,
+  "batch_cpu_search_ms_per_query": 0.44143428552030983,
+  "metrics_percent": {
+    "Medium": {
+      "mAP": 83.57582435482452,
+      "mP@10": 96.28571428571429
+    },
+    "Hard": {
+      "mAP": 67.02102176109216,
+      "mP@10": 85.71428571428571
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "dataset": "roxford5k",
+  "k": 256,
+  "top_n": 50,
+  "baseline_percent": {
+    "Medium": {
+      "mAP": 18.258188644371756,
+      "mP@10": 39.714285714285715
+    },
+    "Hard": {
+      "mAP": 4.338838425424106,
+      "mP@10": 7.857142857142857
+    }
+  },
+  "metrics_percent": {
+    "Medium": {
+      "mAP": 22.684087487570746,
+      "mP@10": 46.0
+    },
+    "Hard": {
+      "mAP": 8.55716232736294,
+      "mP@10": 11.999999999999998
+    }
+  },
+  "delta_percentage_points": {
+    "Medium": {
+      "mAP": 4.42589884319899,
+      "mP@10": 6.285714285714285
+    },
+    "Hard": {
+      "mAP": 4.2183239019388346,
+      "mP@10": 4.1428571428571415
+    }
+  },
+  "annotation_sha256": "ba7967754bd2d7d2210a5799f9c45ad5835e269a80ef9d3eba44caa35816c471",
+  "opencv": "4.11.0",
+  "ratio": 0.75,
+  "reprojection_pixels": 4.0,
+  "min_inliers": 8,
+  "model": "homography",
+  "max_iters": 2000,
+  "confidence": 0.995,
+  "seed": 42,
+  "mean_rerank_ms_per_query_including_cache_io": 985.8670028571006
+}

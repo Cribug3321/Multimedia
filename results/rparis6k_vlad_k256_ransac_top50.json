@@ -1,0 +1,45 @@
+{
+  "dataset": "rparis6k",
+  "k": 256,
+  "top_n": 50,
+  "baseline_percent": {
+    "Medium": {
+      "mAP": 34.6363823487243,
+      "mP@10": 86.14285714285714
+    },
+    "Hard": {
+      "mAP": 12.78282997364808,
+      "mP@10": 42.142857142857146
+    }
+  },
+  "metrics_percent": {
+    "Medium": {
+      "mAP": 35.10385685706651,
+      "mP@10": 89.85714285714285
+    },
+    "Hard": {
+      "mAP": 13.028041364034623,
+      "mP@10": 43.57142857142858
+    }
+  },
+  "delta_percentage_points": {
+    "Medium": {
+      "mAP": 0.4674745083422138,
+      "mP@10": 3.714285714285708
+    },
+    "Hard": {
+      "mAP": 0.24521139038654205,
+      "mP@10": 1.4285714285714306
+    }
+  },
+  "annotation_sha256": "d2e729a5293dda7dda8a15c8383424a42e4964a2c4cfea2f32fa85d11d2df499",
+  "opencv": "4.11.0",
+  "ratio": 0.75,
+  "reprojection_pixels": 4.0,
+  "min_inliers": 8,
+  "model": "homography",
+  "max_iters": 2000,
+  "confidence": 0.995,
+  "seed": 42,
+  "mean_rerank_ms_per_query_including_cache_io": 1037.904570000163
+}

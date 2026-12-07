@@ -1,0 +1,26 @@
+{
+  "dataset": "rparis6k",
+  "k": 64,
+  "dimension": 8192,
+  "normalization": "intra-L2 then global L2",
+  "search": "exact cosine, zero galleries last",
+  "annotation_sha256": "d2e729a5293dda7dda8a15c8383424a42e4964a2c4cfea2f32fa85d11d2df499",
+  "vocab_sha256": "a73b53adfe9538ffd0226dc656f7a6fd02d2e4ffbd1dcf34b7fc47dd1ec2e6bb",
+  "gallery": 6322,
+  "queries": 70,
+  "zero_vector_indices": {
+    "gallery": [],
+    "query": []
+  },
+  "batch_search_ms_per_query": 1.1923671425652824,
+  "metrics_percent": {
+    "Medium": {
+      "mAP": 29.79120845437716,
+      "mP@10": 80.57142857142856
+    },
+    "Hard": {
+      "mAP": 10.53642083337535,
+      "mP@10": 37.28571428571429
+    }
+  }
+}
