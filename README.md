@@ -107,3 +107,27 @@ Import-Csv .\results\E1_main.csv | Group-Object dataset | Select-Object Name,Cou
 ```
 
 脚本用 DINOv2 与 OpenCLIP 的完整缓存生成同一查询的 Top-10 对比图，以及 `queries.csv` 和 `top10.csv`。输出在 `figs/e3/roxford5k/medium/`。可从 Q13、Q40、Q64 查看具体误检，再按两种模型各自的错误条目统计原因。Medium 将 easy 和 hard 都计为相关；Hard 仅将 hard 计为相关，easy 与 junk 均忽略。两种协议共用原始检索排序。
+
+## 6. 选做 A：平均查询扩展（AQE）
+
+使用第 3 节生成的 DINOv2 ViT-S/14（518 px，CLS）完整特征缓存。先用原始查询检索图库，再将查询向量与排名前 `k` 的图库向量等权相加，做 L2 归一化后重新检索整个图库。`k=0` 仅执行第一次检索，对应 E1 中的 DINOv2 基线。
+
+在包含 `run_aqe.py` 和 `run_eval.py` 的项目根目录运行以下 PowerShell 命令，同时评测牛津和巴黎并保存日志。
+
+```powershell
+New-Item -ItemType Directory -Force .\results\option_a | Out-Null
+.\.venv\Scripts\python.exe -u .\run_aqe.py --dataset both 2>&1 | Tee-Object -FilePath .\results\option_a\aqe_both.log
+if ($LASTEXITCODE -ne 0) { throw "AQE failed. See results/option_a/aqe_both.log" }
+```
+
+成功时终端显示 `Saved 10 rows`。`results/option_a/` 下的 `aqe_both.csv` 和 `aqe_both.json` 记录两种协议的 mAP、mP@10、Hard mAP 增量、每查询额外耗时及总耗时。`aqe_both.log` 保存本次终端输出。
+
+| 扩展图数 k | 牛津 Medium mAP (%) | 牛津 Hard mAP (%) | 巴黎 Medium mAP (%) | 巴黎 Hard mAP (%) |
+|---:|---:|---:|---:|---:|
+| 0 | 61.47 | 41.12 | 83.58 | 67.02 |
+| 1 | 64.92 | 45.30 | 83.74 | 67.19 |
+| 3 | 65.14 | 45.57 | 83.61 | 67.34 |
+| 5 | 57.66 | 37.70 | 84.02 | 67.78 |
+| 10 | 55.91 | 36.73 | 84.72 | 68.71 |
+
+取 `k=3` 时，牛津和巴黎的 Hard mAP 分别比基线高 4.45 和 0.32 个百分点，每个查询额外耗时分别为 0.308 ms 和 0.400 ms。耗时按 CPU 批量处理 70 个已缓存的查询向量计算，重复 5 次取中位数，涵盖向量合并、归一化和第二次检索。增至 `k=10` 时，牛津 Hard mAP 降至 36.73%，巴黎升至 68.71%，为巴黎在本次五档设置中的最高值。
