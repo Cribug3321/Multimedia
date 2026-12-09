@@ -4,7 +4,7 @@
 
 - **体验检索**：已有 DINOv2 特征缓存时，在 Windows 下双击项目根目录的 `start_demo.cmd`。[Demo 使用说明](demo/README.md)
 - **查看实验**：[原始指标 JSON](results/) · [牛津 Medium 的 E3 逐查询明细](figs/e3/roxford5k/medium/queries.csv)
-- **复现实验**：已准备好两个数据集和完整特征缓存，可直接跳到[生成 E1 主表](#e1)。首次运行请从环境和数据准备开始。
+- **复现实验**：若已准备好两个数据集和完整特征缓存，可直接跳到[生成 E1 主表](#e1)。首次运行请从环境和数据准备开始。
 
 ![DINOv2 在牛津图库上的查询图、相似度和前十个检索结果](demo/retrieval.webp)
 
@@ -14,6 +14,33 @@
 
 本次上传从服务端处理查询到产生排名耗时 81.1 ms，其中相似度计算和排序耗时 0.72 ms。左下角的 mAP 和 mP@10 来自 70 个官方查询的离线评测。
 
+## Windows 快速启动（Quick Start）
+
+提交版提供源码和启动脚本，未附独立 EXE、虚拟环境、数据集、缓存或模型权重。只想预览效果可查看上方截图。请先解压完整源码，安装 64 位 Python 3.12。
+
+**已有实验结果时，最快的方式是复制以下三项到源码根目录，保持相对路径不变。** 仅演示牛津检索无需准备巴黎数据。
+
+| 相对路径 | 内容 |
+|---|---|
+| `raw/roxford5k/jpg/` | 牛津原图，包含查询图 |
+| `raw/roxford5k/gnd_roxford5k.pkl` | 官方标注 |
+| `cache/roxford5k_dinos14_518_cls_full.npz` | DINOv2 完整特征 |
+
+双击 `start_demo.cmd`，脚本复用或创建本目录的 `.venv`，缺少基础依赖时联网安装。官方查询可使用 CPU。上传新图还需要第 1 节的 PyTorch、torchvision、Transformers 和匹配的 DINOv2 权重，首次使用可能联网下载。巴黎图库将表中的 `roxford5k` 替换为 `rparis6k`。只使用可信的标注和缓存。侧栏请选择已备齐的图库，smoke 仅供小样本测试。
+
+**只有源码时**，先按第 1 节配置 GPU 环境，再按第 2 节取得牛津图片包，在项目根目录打开 PowerShell，依次执行以下命令。已有解压图片时，第一行去掉 `--archive .\oxbuild_images.tgz`。
+
+```powershell
+.\.venv\Scripts\python.exe prepare.py --dataset roxford5k --archive .\oxbuild_images.tgz
+.\.venv\Scripts\python.exe baseline.py check --dataset roxford5k
+.\.venv\Scripts\python.exe baseline.py full --dataset roxford5k --side 518 --pooling cls
+.\start_demo.cmd
+```
+
+第二行应显示 `Missing=0`。第三行需要 CUDA，会写入缓存和评测结果，保留原始计时时请先备份 results。无 CUDA 时可从实验机复制上表三项。启动脚本不会自动下载图库或重跑实验。
+
+**排查问题。** 运行 `.\start_demo.cmd --check` 检查环境和文件是否存在，不安装依赖、不启动服务，也不验证全部图片与缓存内容。若旧环境失效，将 `.venv` 改名备份后重试。安装失败时检查网络及目录写入权限。启动后打开终端显示的地址，通常为 http://127.0.0.1:8501 ，按 Ctrl+C 停止。
+
 ## 1. 准备环境
 
 实验机使用 Windows、Python 3.12.5、i5-12400、RTX 5060 Ti 16 GB 和 32 GB 内存。以下命令均在包含 `baseline.py` 的项目根目录用 PowerShell 执行。已有可用的项目虚拟环境时，可直接复用。
@@ -21,7 +48,7 @@
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r demo\requirements.txt
 .\.venv\Scripts\python.exe -m pip install opencv-python==4.11.0.86
 .\.venv\Scripts\python.exe -c "import torch, cv2; print(torch.__version__, cv2.__version__, torch.cuda.is_available())"
 ```

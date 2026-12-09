@@ -6,10 +6,10 @@
 
 ## Windows PowerShell 启动
 
-在项目根目录双击 `start_demo.cmd` 即可启动；首次会将 Streamlit 1.50 安装到原项目的 .venv 中。如果习惯使用 PowerShell，也可以在同一目录逐行运行。
+先按[项目首页](../README.md)准备至少一套原图、标注和特征缓存。双击 `start_demo.cmd` 可创建或复用 `.venv` 并检查基础依赖。运行 `.\start_demo.cmd --check` 可只检查、不安装。已有虚拟环境时也可在根目录执行以下命令。
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r .\demo\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt -r .\demo\requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run .\retrieval_demo.py --server.address 127.0.0.1
 ```
 

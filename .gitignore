@@ -1,0 +1,15 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+raw/
+data/
+cache/
+*.tgz
+*.npz
+*.pt
+*.pth
+*.bin
+/*.log
+/figs/**/*.jpg
+/third_party/revisitop/python/evaluate.py
