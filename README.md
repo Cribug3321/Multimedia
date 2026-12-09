@@ -2,7 +2,7 @@
 
 《多媒体理论与技术》课程项目。在 ROxford5k（4,993 张图库图像）和 RParis6k（6,322 张）上，各使用 70 个官方查询，比较 DINOv2 ViT-S/14、OpenCLIP ViT-B/32 与 SIFT + VLAD。传统方法另比较对前 50 个候选进行 RANSAC 几何验证后的排名。
 
-- **体验检索**：已有 DINOv2 特征缓存时，在 Windows 下双击项目根目录的 `start_demo.cmd`。[Demo 使用说明](demo/README.md)
+- **体验检索**：提交版已附牛津和巴黎的 DINOv2 特征。备齐所选图库的原图和标注后，在 Windows 下双击源码根目录的 `start_demo.cmd`。[Demo 使用说明](demo/README.md)
 - **查看实验**：[原始指标 JSON](results/) · [牛津 Medium 的 E3 逐查询明细](figs/e3/roxford5k/medium/queries.csv)
 - **复现实验**：若已准备好两个数据集和完整特征缓存，可直接跳到[生成 E1 主表](#e1)。首次运行请从环境和数据准备开始。
 
@@ -16,30 +16,37 @@
 
 ## Windows 快速启动（Quick Start）
 
-提交版提供源码和启动脚本，未附独立 EXE、虚拟环境、数据集、缓存或模型权重。只想预览效果可查看上方截图。请先解压完整源码，安装 64 位 Python 3.12。
+提交版的 `cache/` 已附 8 个特征文件。**只想看检索效果时，任选牛津或巴黎，准备该图库的原图和官方标注即可。** 官方查询直接使用缓存特征，可在 CPU 上运行，无需下载模型权重。以下路径均相对于包含 `start_demo.cmd` 的 `源代码/`。
 
-**已有实验结果时，最快的方式是复制以下三项到源码根目录，保持相对路径不变。** 仅演示牛津检索无需准备巴黎数据。
+| 图库 | 演示页面可选的 DINOv2 配置 | 离线实验用的 OpenCLIP 配置 |
+|---|---|---|
+| 牛津 `roxford5k` | 完整图库：224 px CLS、518 px CLS、518 px GeM；小样本：518 px CLS | ViT-B/32 完整图库和小样本 |
+| 巴黎 `rparis6k` | 完整图库：518 px CLS | ViT-B/32 完整图库 |
 
-| 相对路径 | 内容 |
-|---|---|
-| `raw/roxford5k/jpg/` | 牛津原图，包含查询图 |
-| `raw/roxford5k/gnd_roxford5k.pkl` | 官方标注 |
-| `cache/roxford5k_dinos14_518_cls_full.npz` | DINOv2 完整特征 |
+1. 在 Windows 上解压完整提交包，安装 **64 位 Python 3.12**。
+2. 以巴黎为例，将整套图片放入 `rparis6k/jpg/`，将官方标注放入 `rparis6k/gnd_rparis6k.pkl`。演示牛津时，将这两条路径中的 `rparis6k` 换成 `roxford5k`。`raw/<图库名>/` 的旧布局同样可用；两处都有标注和 JPG 时优先读取 `raw/`。启动器不会自动下载图库。
+3. 保留随附的 `cache/` 和 `results/`，双击 `start_demo.cmd`。首次运行会创建本地虚拟环境并联网安装基础依赖。在页面选择已备齐原图的图库、**518 px · CLS · 完整图库**和“官方查询图”，即可查看 Top-10、余弦分数、响应时间及离线评测指标。
 
-双击 `start_demo.cmd`，脚本复用或创建本目录的 `.venv`，缺少基础依赖时联网安装。官方查询可使用 CPU。上传新图还需要第 1 节的 PyTorch、torchvision、Transformers 和匹配的 DINOv2 权重，首次使用可能联网下载。巴黎图库将表中的 `roxford5k` 替换为 `rparis6k`。只使用可信的标注和缓存。侧栏请选择已备齐的图库，smoke 仅供小样本测试。
+两套图库对应的完整演示缓存分别是 `cache/roxford5k_dinos14_518_cls_full.npz` 和 `cache/rparis6k_dinos14_518_cls_full.npz`。同配置的 `results/*.json` 提供 Medium 和 Hard 指标。文件名含 `smoke` 的缓存仅用于小样本测试。OpenCLIP 缓存用于离线实验，当前页面仅列出 DINOv2 配置。
 
-**只有源码时**，先按第 1 节配置 GPU 环境，再按第 2 节取得牛津图片包，在项目根目录打开 PowerShell，依次执行以下命令。已有解压图片时，第一行去掉 `--archive .\oxbuild_images.tgz`。
+只准备一套图库时，可忽略另一套缺图片或标注的提示。上传自选照片需要额外的推理依赖和模型权重，见下方“上传自选照片”。
+
+**排查问题。** 运行 `.\start_demo.cmd --check` 检查环境和文件是否存在，不安装依赖、不启动服务，也不验证全部图片与缓存内容。若旧环境失效，将 `.venv` 改名备份后重试。安装失败时检查网络及目录写入权限。启动后打开终端显示的地址，通常为 http://127.0.0.1:8501 ，按 Ctrl+C 停止。
+
+### 换目录、换 Windows 电脑与课程提交
+
+**现场演示。** 迁移时保留源码中已有的 `cache/` 和 `results/`，并在演示电脑上备齐所选图库的原图与标注。新电脑先装 64 位 Python 3.12，迁移时跳过 `.venv/` 和 `.venv-demo/`。双击启动器即可在新位置创建环境。若误带了不能运行的旧环境，启动器保留它，转而创建或复用 `.venv-demo/`；两个环境都损坏时请先改名备份其中一个再试。首次安装需要能访问依赖源。不要从压缩包预览窗口直接运行。
+
+**上传自选照片。** 在新电脑的项目目录打开 PowerShell，运行以下命令。第一行复用已有可用的上传依赖；缺少时按 CPU 配置安装。需要 CUDA 的机器应按第 1 节配置。安装命令不会预下载模型；离线演示前，请联网用正式演示配置实际上传一次，并确认再次离线上传成功。
 
 ```powershell
-.\.venv\Scripts\python.exe prepare.py --dataset roxford5k --archive .\oxbuild_images.tgz
-.\.venv\Scripts\python.exe baseline.py check --dataset roxford5k
-.\.venv\Scripts\python.exe baseline.py full --dataset roxford5k --side 518 --pooling cls
+.\start_demo.cmd --setup-upload
 .\start_demo.cmd
 ```
 
-第二行应显示 `Missing=0`。第三行需要 CUDA，会写入缓存和评测结果，保留原始计时时请先备份 results。无 CUDA 时可从实验机复制上表三项。启动脚本不会自动下载图库或重跑实验。
+**现场验收。** 选择完整图库和一张查询图，确认显示 10 张结果、各自的余弦分数、Medium/Hard 离线 mAP 和本次响应时间。再上传一张自选图片，核对结果会更新。`--check` 只检查启动环境与关键文件存在性，不验证每张图片、缓存内容或模型权重。缺数据时按本页准备，启动器不会自动下载图库。
 
-**排查问题。** 运行 `.\start_demo.cmd --check` 检查环境和文件是否存在，不安装依赖、不启动服务，也不验证全部图片与缓存内容。若旧环境失效，将 `.venv` 改名备份后重试。安装失败时检查网络及目录写入权限。启动后打开终端显示的地址，通常为 http://127.0.0.1:8501 ，按 Ctrl+C 停止。
+**提交材料。** 按课程文件第 4、7 页，源码包保留 README 与截图、`run_eval.py`、原始结果 JSON 和运行日志；准备论文与 3–5 分钟运行录屏。不要把数据集、模型权重或本机虚拟环境打进提交包。可执行文件选交，使用本机浏览器即可演示，无需公网部署。启动页面用 `start_demo.cmd`；从已提取特征重算 E1 用下文 E1 小节的 `run_eval.py`。两套图库的 DINOv2 和 OpenCLIP 完整特征均已随附。重算完整 E1 还需两套数据集、`cache/sift/` 下的局部特征和 `cache/vlad/` 下的两档 VLAD 特征，详见 [E1 小节](#e1)。最终压缩包按“学号_姓名_多媒体大作业2026.zip”命名。
 
 ## 1. 准备环境
 
@@ -61,7 +68,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 2. 准备数据并检查裁剪
 
-将牛津图片包 `oxbuild_images.tgz` 和巴黎图片包 `paris_1.tgz`、`paris_2.tgz` 放到项目根目录。脚本导入原图、准备官方标注及评分代码。已有解压好的图片时，分别放在 `raw/roxford5k/jpg/` 和 `raw/rparis6k/jpg/`，执行对应的 `prepare.py` 命令时省略 `--archive` 和包名。
+将牛津图片包 `oxbuild_images.tgz` 和巴黎图片包 `paris_1.tgz`、`paris_2.tgz` 放到项目根目录。`prepare.py` 默认写入 `raw/`，并准备官方标注及评分代码。已有完整同级数据集时可跳过导入，直接执行下方的 `baseline.py check`。已有解压好的图片时，分别放在 `raw/roxford5k/jpg/` 和 `raw/rparis6k/jpg/`，执行对应的 `prepare.py` 命令时省略 `--archive` 和包名。
 
 ```powershell
 & $py prepare.py --dataset roxford5k --archive .\oxbuild_images.tgz
@@ -71,7 +78,7 @@ $py = '.\.venv\Scripts\python.exe'
 Invoke-Item .\figs\roxford5k\query_crop.jpg
 ```
 
-两次检查都应显示 `Queries=70  Missing=0`。打开生成的图片可核对官方标注框和实际送入模型的裁剪区域。手工准备时，将 `gnd_<数据集名>.pkl` 放在对应的 `raw/<数据集名>/` 下，将官方 `evaluate.py` 放在 `third_party/revisitop/python/` 下。[官方标注](https://cmp.felk.cvut.cz/revisitop/) · [官方评分代码](https://github.com/filipradenovic/revisitop) · [牛津图片包镜像](https://academictorrents.com/details/4f49c36d9f768d21c947d71393cb39c32730a054)
+两次检查都应显示 `Queries=70  Missing=0`。打开生成的图片可核对官方标注框和实际送入模型的裁剪区域。手工准备时，将 `gnd_<数据集名>.pkl` 放在所用的 `<数据集名>/` 或 `raw/<数据集名>/` 下，将官方 `evaluate.py` 放在 `third_party/revisitop/python/` 下。[官方标注](https://cmp.felk.cvut.cz/revisitop/) · [官方评分代码](https://github.com/filipradenovic/revisitop) · [牛津图片包镜像](https://academictorrents.com/details/4f49c36d9f768d21c947d71393cb39c32730a054)
 
 ## 3. 首次生成特征和结果
 

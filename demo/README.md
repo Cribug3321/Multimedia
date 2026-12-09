@@ -6,7 +6,7 @@
 
 ## Windows PowerShell 启动
 
-先按[项目首页](../README.md)准备至少一套原图、标注和特征缓存。双击 `start_demo.cmd` 可创建或复用 `.venv` 并检查基础依赖。运行 `.\start_demo.cmd --check` 可只检查、不安装。已有虚拟环境时也可在根目录执行以下命令。
+牛津和巴黎均已附 518 px、CLS 完整特征缓存和配套评测 JSON。按[项目首页](../README.md)备齐所选图库的原图与官方标注后，即可用 CPU 运行官方查询，无需重新提取特征。双击 `start_demo.cmd` 可创建或复用 `.venv` 并检查基础依赖。运行 `.\start_demo.cmd --check` 可只检查、不安装。已有虚拟环境时也可在根目录执行以下命令。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r .\requirements.txt -r .\demo\requirements.txt
@@ -17,7 +17,7 @@
 
 ## 操作
 
-1. 在“图库与特征配置”中选择完整图库。页面默认优先选用已有的 ROxford5k、518 px、CLS 完整缓存，支持 RParis6k 和原项目的 GeM 配置。
+1. 在“图库与特征配置”中选择完整图库。页面默认优先选用已有的 ROxford5k、518 px、CLS 完整缓存，也可选择巴黎 518 px CLS，或牛津 224 px CLS、518 px GeM。仅准备巴黎原图时，请在下拉框切换至 RParis6k。OpenCLIP 缓存供离线实验使用。
 2. 选择“官方查询图”，可在下拉列表中选择 Q13、Q40 或 Q64，调出与 E3 分析相同编号的建筑。页面显示官方标注框裁剪后的查询图、原始排名前十的图片、图库文件名和余弦相似度。
 3. 在 Medium 和 Hard 之间切换。Medium 将 easy 和 hard 计为相关；Hard 只将 hard 计为相关，并将 easy 划入忽略项。两种协议都忽略 junk。切换协议只改变结果的相关性标签；标为“忽略”的图片仍显示在原始前十中，官方评分时跳过。
 4. 选择“上传图片”，上传一张 JPG、PNG 或 WebP 建筑图，可预先裁剪到想找的地标。程序按当前配置实时提取查询特征，在同一图库中重新检索。
@@ -25,16 +25,16 @@
 
 ## 已有结果如何接入
 
-以默认 ROxford5k、518 px、CLS 为例，项目应有以下输入。
+以默认 ROxford5k、518 px、CLS 为例，项目应有以下输入。`roxford5k/` 可以与 `start_demo.cmd` 同级，也可放在 `raw/` 中；巴黎图库同理。每套图库优先选择含对应标注和 JPG 图片的 `raw/` 布局，其次选择同级布局。图片和标注须成套放置，`cache/`、`results/` 仍与脚本同级。
 
 | 位置 | 用途 |
 | --- | --- |
-| raw/roxford5k/gnd_roxford5k.pkl | 官方标注、查询框与图片顺序 |
-| raw/roxford5k/jpg/ | 查询图和图库原图，可含子目录 |
+| `roxford5k/gnd_roxford5k.pkl` 或 `raw/roxford5k/gnd_roxford5k.pkl` | 官方标注、查询框与图片顺序 |
+| `roxford5k/jpg/` 或 `raw/roxford5k/jpg/` | 查询图和图库原图，可含子目录 |
 | cache/roxford5k_dinos14_518_cls_full.npz | 归一化图库向量、裁剪后的查询向量、图库索引和配置 |
 | results/roxford5k_dinos14_518_cls_full.json | 官方评测产生的 Medium、Hard 指标 |
 
-已有完整缓存与结果时可以直接启动。缺少评测 JSON 时，在项目根目录运行 `.\.venv\Scripts\python.exe baseline.py score --dataset roxford5k --side 518 --pooling cls` 即可复用缓存评分。缺完整缓存时，将同一命令中的 `score` 改为 `full`。小样本缓存只用于检查流程，页面不显示正式 mAP。
+使用巴黎图库时，将表中路径里的 `roxford5k` 换成 `rparis6k`。两套图库的缓存和评测结果均已随附，备齐所选图库的原图和标注即可启动。以下命令仅在对应文件缺失、需要重新生成时使用。缺少评测 JSON 时，在项目根目录运行 `.\.venv\Scripts\python.exe baseline.py score --dataset roxford5k --side 518 --pooling cls` 即可复用缓存评分。缺完整缓存时，将同一命令中的 `score` 改为 `full`。小样本缓存只用于检查流程，页面不显示正式 mAP。
 
 ## 界面截图
 

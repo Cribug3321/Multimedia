@@ -1,8 +1,11 @@
 .venv/
+.venv-demo/
 .idea/
 __pycache__/
 *.py[cod]
 raw/
+/roxford5k/
+/rparis6k/
 data/
 cache/
 *.tgz

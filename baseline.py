@@ -20,8 +20,20 @@ def rgb(path):
         return img.convert("RGB")
 
 
-def read_data(dataset):
-    base = ROOT / "raw" / dataset
+def dataset_dir(dataset):
+    """Find one annotation and image directory for this dataset."""
+    candidates = (ROOT / "raw" / dataset, ROOT / dataset)
+    for base in candidates:
+        if (base / f"gnd_{dataset}.pkl").is_file() and any(
+            p.is_file() for p in (base / "jpg").rglob("*.jpg", case_sensitive=False)
+        ):
+            return base
+    tried = " or ".join(str(p) for p in candidates)
+    raise FileNotFoundError(f"Missing gnd_{dataset}.pkl or jpg/ images under {tried}")
+
+
+def read_data(dataset, base=None):
+    base = dataset_dir(dataset) if base is None else base
     annotation = base / f"gnd_{dataset}.pkl"
     if not annotation.exists():
         raise SystemExit(f"Missing official annotation: {annotation}")

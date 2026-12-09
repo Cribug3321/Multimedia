@@ -30,9 +30,9 @@ def describe(path):
 
 
 @st.cache_resource(max_entries=3, show_spinner="正在读取图库特征与官方标注…")
-def load_index(path, cache_stamp, annotation_stamp):
+def load_index(path, cache_stamp, annotation, annotation_stamp):
     dataset, side, pooling, scope = CACHE_PATTERN.fullmatch(path.stem).groups()
-    data, files, digest = baseline.read_data(dataset)
+    data, files, digest = baseline.read_data(dataset, annotation.parent)
     with np.load(path, allow_pickle=False) as f:
         gallery, queries, ids = f["gallery"], f["query"], f["ids"]
         meta = json.loads(f["meta"].item())
@@ -115,8 +115,8 @@ def main():
         cache = st.selectbox("图库与特征配置", paths, format_func=describe)
         dataset, side, pooling, scope = CACHE_PATTERN.fullmatch(cache.stem).groups()
         try:
-            annotation = ROOT / "raw" / dataset / f"gnd_{dataset}.pkl"
-            signature = (str(cache), stamp(cache), stamp(annotation))
+            annotation = baseline.dataset_dir(dataset) / f"gnd_{dataset}.pkl"
+            signature = (str(cache), stamp(cache), annotation, stamp(annotation))
             data, files, ids, gallery, queries, meta = load_index(cache, *signature[1:])
         except (SystemExit, OSError, ValueError, KeyError) as exc:
             st.error(f"图库加载失败：{exc}")
